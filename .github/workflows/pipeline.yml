@@ -14,3 +14,14 @@ jobs:
 
       - name: Afficher les fichiers
         run: ls -la
+
+      - name: Créer le .env
+        run: |
+          echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env
+          echo "DB_PASSWORD=$(openssl rand -hex 32)" >> .env
+
+      - name: Lancer l'appli
+        run: docker compose up --build -d
+
+      - name: Vérifier que l'appli répond
+        run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:5000/connexion
