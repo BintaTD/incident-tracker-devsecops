@@ -9,8 +9,14 @@ jobs:
   construire-et-tester:
     runs-on: ubuntu-latest
     steps:
+        
       - name: Récupérer le code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Chercher des secrets (Gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact -v
 
       - name: Afficher les fichiers
         run: ls -la
@@ -25,3 +31,5 @@ jobs:
 
       - name: Vérifier que l'appli répond
         run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:5000/connexion
+
+      
