@@ -1,0 +1,16 @@
+name: Pipeline
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  construire-et-tester:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Afficher les fichiers
+        run: ls -la
