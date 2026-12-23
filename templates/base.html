@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}{% endblock %} - Gestion des incidents</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <strong>Gestion des incidents</strong>
+    {% if g.utilisateur %}
+    <nav>
+      {% if g.utilisateur.role == "analyste" %}
+      <a href="{{ url_for('liste_tickets') }}">Tickets</a>
+      {% endif %}
+      <a href="{{ url_for('nouveau_ticket') }}">Nouveau ticket</a>
+      <span>{{ g.utilisateur.nom }} ({{ g.utilisateur.role }})</span>
+      <form method="post" action="{{ url_for('deconnexion') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Se déconnecter</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% for message in get_flashed_messages() %}
+    <p class="message">{{ message }}</p>
+    {% endfor %}
+    <h1>{{ self.titre() }}</h1>
+    {% block contenu %}{% endblock %}
+  </main>
+</body>
+</html>

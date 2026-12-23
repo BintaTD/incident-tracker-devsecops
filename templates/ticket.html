@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titre %}Ticket n° {{ ticket.id }}{% endblock %}
+{% block contenu %}
+<dl>
+  <dt>Objet</dt><dd>{{ ticket.objet }}</dd>
+  <dt>Statut</dt><dd>{{ ticket.statut }}</dd>
+  <dt>Priorité</dt>
+  <dd>{{ calculer_priorite(ticket.impact, ticket.urgence) }} (impact {{ ticket.impact }}, urgence {{ ticket.urgence }})</dd>
+  <dt>Catégorie</dt><dd>{{ ticket.categorie }}</dd>
+  <dt>Origine de l'alerte</dt><dd>{{ ticket.origine }}</dd>
+  <dt>IP de la machine</dt><dd>{{ ticket.ip_machine or "non renseignée" }}</dd>
+  <dt>Date de l'incident</dt><dd>{{ ticket.date_incident.strftime("%d/%m/%Y %H:%M") }}</dd>
+  <dt>Créé le</dt><dd>{{ ticket.date_creation.strftime("%d/%m/%Y %H:%M") }}</dd>
+  <dt>Demandeur</dt><dd>{{ ticket.demandeur }}</dd>
+  <dt>Intervenant</dt><dd>{{ ticket.intervenant or "personne pour l'instant" }}</dd>
+  <dt>Détails</dt><dd class="texte">{{ ticket.details }}</dd>
+</dl>
+
+<h2>Traiter le ticket</h2>
+<form method="post" action="{{ url_for('traiter_ticket', ticket_id=ticket.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="statut">Statut</label>
+  <select id="statut" name="statut">
+    {% for statut in statuts %}
+    <option value="{{ statut }}" {% if statut == ticket.statut %}selected{% endif %}>{{ statut }}</option>
+    {% endfor %}
+  </select>
+  <label for="notes_internes">Notes internes</label>
+  <textarea id="notes_internes" name="notes_internes" rows="4" maxlength="5000">{{ ticket.notes_internes }}</textarea>
+  <label for="resolution">Résolution</label>
+  <textarea id="resolution" name="resolution" rows="4" maxlength="5000">{{ ticket.resolution }}</textarea>
+  <button type="submit">Enregistrer</button>
+</form>
+{% endblock %}

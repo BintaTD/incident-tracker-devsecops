@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:5000:8000"  # accessible depuis ta machine seulement
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?a definir dans .env}
+      DB_HOST: db
+      DB_NAME: incidents
+      DB_USER: incidents
+      DB_PASSWORD: ${DB_PASSWORD:?a definir dans .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: incidents
+      POSTGRES_USER: incidents
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?a definir dans .env}
+    volumes:
+      - donnees:/var/lib/postgresql/data
+      # Lu une seule fois, quand la base est créée.
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U incidents -d incidents"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  donnees:

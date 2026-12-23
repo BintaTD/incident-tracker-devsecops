@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}Tickets{% endblock %}
+{% block contenu %}
+<form method="get" class="recherche">
+  <label for="q">Rechercher dans l'objet</label>
+  <input type="search" id="q" name="q" value="{{ recherche }}">
+  <button type="submit">Rechercher</button>
+</form>
+{% if tickets %}
+<table>
+  <thead>
+    <tr><th>N°</th><th>Objet</th><th>Priorité</th><th>Statut</th><th>Demandeur</th><th>Créé le</th></tr>
+  </thead>
+  <tbody>
+    {% for ticket in tickets %}
+    <tr>
+      <td>{{ ticket.id }}</td>
+      <td><a href="{{ url_for('voir_ticket', ticket_id=ticket.id) }}">{{ ticket.objet }}</a></td>
+      <td>{{ calculer_priorite(ticket.impact, ticket.urgence) }}</td>
+      <td>{{ ticket.statut }}</td>
+      <td>{{ ticket.demandeur }}</td>
+      <td>{{ ticket.date_creation.strftime("%d/%m/%Y %H:%M") }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Aucun ticket trouvé.</p>
+{% endif %}
+{% endblock %}

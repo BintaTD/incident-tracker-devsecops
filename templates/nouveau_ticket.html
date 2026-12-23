@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}Nouveau ticket{% endblock %}
+
+{# Une liste déroulante, réutilisée pour quatre champs #}
+{% macro liste(nom, libelle, valeurs) %}
+<label for="{{ nom }}">{{ libelle }}</label>
+<select id="{{ nom }}" name="{{ nom }}" required>
+  <option value="">Choisir</option>
+  {% for valeur in valeurs %}
+  <option value="{{ valeur }}" {% if donnees[nom] == valeur %}selected{% endif %}>{{ valeur }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+{% block contenu %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="objet">Objet</label>
+  <input type="text" id="objet" name="objet" maxlength="100" value="{{ donnees.objet }}" required>
+  {{ liste("categorie", "Catégorie", categories) }}
+  <label for="details">Détails de l'incident</label>
+  <textarea id="details" name="details" rows="6" maxlength="5000" required>{{ donnees.details }}</textarea>
+  <label for="date_incident">Date et heure de l'incident</label>
+  <input type="datetime-local" id="date_incident" name="date_incident" value="{{ donnees.date_incident }}" required>
+  <label for="ip_machine">IP de la machine touchée (si tu la connais)</label>
+  <input type="text" id="ip_machine" name="ip_machine" value="{{ donnees.ip_machine }}">
+  {{ liste("origine", "Origine de l'alerte", origines) }}
+  {{ liste("impact", "Impact", niveaux) }}
+  {{ liste("urgence", "Urgence", niveaux) }}
+  <button type="submit">Créer le ticket</button>
+</form>
+{% endblock %}
