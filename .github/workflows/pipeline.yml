@@ -39,4 +39,4 @@ jobs:
         run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 incident-tracker-devsecops-app
 
       - name: Tester l'appli en marche (ZAP)
-        run: docker run --rm --network host zaproxy/zap-stable:2.17.1 zap-baseline.py -t http://127.0.0.1:5000/connexion    
+        run: docker run --rm --network host -v "$PWD/.zap:/zap/wrk:ro" zaproxy/zap-stable:2.17.1 zap-baseline.py -t http://127.0.0.1:5000/connexion -c regles.tsv

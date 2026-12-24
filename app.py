@@ -51,6 +51,9 @@ def ajouter_entetes(reponse):
     reponse.headers["X-Content-Type-Options"] = "nosniff"
     reponse.headers["X-Frame-Options"] = "DENY"
     reponse.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    reponse.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    reponse.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
+    reponse.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     return reponse
 
 
