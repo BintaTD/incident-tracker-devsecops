@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Les dépendances d'abord : Docker les garde en cache tant qu'elles ne changent pas.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y pip
 
 COPY app.py db.py ./
 COPY templates templates
