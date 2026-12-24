@@ -34,5 +34,8 @@ jobs:
 
       - name: Vérifier que l'appli répond
         run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:5000/connexion
+    
+      - name: Chercher des failles connues dans l'image (Trivy)
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 incident-tracker-devsecops-app
 
       
