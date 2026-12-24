@@ -9,6 +9,7 @@ services:
       DB_NAME: incidents
       DB_USER: incidents
       DB_PASSWORD: ${DB_PASSWORD:?a definir dans .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
     depends_on:
       db:
         condition: service_healthy

@@ -1,0 +1,100 @@
+- name: Déployer l'application
+  hosts: all
+  become: true
+  vars:
+    dossier: /opt/incident-tracker
+  tasks:
+    - name: Installer Docker
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: true
+
+    - name: Créer le dossier de l'appli
+      ansible.builtin.file:
+        path: "{{ dossier }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copier l'appli
+      ansible.builtin.copy:
+        src: "../{{ item }}"
+        dest: "{{ dossier }}/"
+        mode: "0644"
+        directory_mode: "0755"
+      loop:
+        - app.py
+        - db.py
+        - schema.sql
+        - requirements.txt
+        - Dockerfile
+        - docker-compose.yml
+        - .dockerignore
+        - templates
+        - static
+
+    - name: Générer les secrets dans la VM
+      ansible.builtin.shell: |
+        umask 077
+        {
+          echo "SECRET_KEY=$(openssl rand -hex 32)"
+          echo "DB_PASSWORD=$(openssl rand -hex 32)"
+          echo "COOKIE_SECURE=1"
+        } > .env
+      args:
+        chdir: "{{ dossier }}"
+        creates: .env
+
+    - name: Lancer l'appli
+      ansible.builtin.command:
+        cmd: docker compose up --build -d
+        chdir: "{{ dossier }}"
+
+    - name: Vérifier que l'appli répond
+      ansible.builtin.uri:
+        url: http://127.0.0.1:5000/connexion
+      register: reponse
+      until: reponse.status == 200
+      retries: 10
+      delay: 3
+    
+    - name: Installer nginx et le pare-feu
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - ufw
+        state: present
+
+    - name: Créer le certificat HTTPS
+      ansible.builtin.command:
+        cmd: >-
+          openssl req -x509 -newkey rsa:2048 -nodes -days 365
+          -subj "/CN=incident-tracker"
+          -addext "subjectAltName=IP:127.0.0.1"
+          -keyout /etc/ssl/private/incident-tracker.key
+          -out /etc/ssl/certs/incident-tracker.crt
+        creates: /etc/ssl/certs/incident-tracker.crt
+
+    - name: Configurer nginx
+      ansible.builtin.copy:
+        src: nginx.conf
+        dest: /etc/nginx/sites-available/default
+        mode: "0644"
+      notify: Recharger nginx
+
+    - name: Régler le pare-feu
+      ansible.builtin.command:
+        cmd: "ufw {{ item }}"
+      loop:
+        - default deny incoming
+        - allow 22/tcp
+        - allow 443/tcp
+        - --force enable
+
+  handlers:
+    - name: Recharger nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
