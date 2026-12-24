@@ -41,6 +41,18 @@ NIVEAUX = ["faible", "moyen", "élevé"]
 # Sert à vérifier un mot de passe même quand l'utilisateur n'existe pas.
 HASH_FACTICE = generate_password_hash("aucun-utilisateur")
 
+@app.after_request
+def ajouter_entetes(reponse):
+    """Ajoute les en-têtes de sécurité à chaque réponse."""
+    reponse.headers["Content-Security-Policy"] = (
+        "default-src 'self'; form-action 'self'; "
+        "frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
+    )
+    reponse.headers["X-Content-Type-Options"] = "nosniff"
+    reponse.headers["X-Frame-Options"] = "DENY"
+    reponse.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return reponse
+
 
 # --- Outils -----------------------------------------------------------------
 
